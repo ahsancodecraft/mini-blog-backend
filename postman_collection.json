@@ -1,0 +1,189 @@
+{
+  "info": {
+    "name": "Mini Blog REST API (Capstone 05)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://mini-blog-api-k1qf.onrender.com" },
+    { "key": "token", "value": "" },
+    { "key": "post_id", "value": "" },
+    { "key": "post_slug", "value": "" },
+    { "key": "comment_id", "value": "" },
+    { "key": "tag_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"ahsan_dev\",\n  \"email\": \"ahsan@example.com\",\n  \"password\": \"StrongPass123!\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login (Save Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.access_token) pm.collectionVariables.set('token', data.access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ahsan@example.com\",\n  \"password\": \"StrongPass123!\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "Tags - Create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.id) pm.collectionVariables.set('tag_id', String(data.id));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"fastapi\"\n}" },
+        "url": "{{base_url}}/api/v1/tags"
+      }
+    },
+    {
+      "name": "Tags - List",
+      "request": { "method": "GET", "url": "{{base_url}}/api/v1/tags" }
+    },
+    {
+      "name": "Posts - Create Draft",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.id) pm.collectionVariables.set('post_id', String(data.id));",
+              "if (data.slug) pm.collectionVariables.set('post_slug', data.slug);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Draft Post\",\n  \"content\": \"Draft content before publishing.\",\n  \"status\": \"DRAFT\",\n  \"tags\": [\"fastapi\"]\n}"
+        },
+        "url": "{{base_url}}/api/v1/posts"
+      }
+    },
+    {
+      "name": "Posts - My Drafts",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/api/v1/posts/me/drafts"
+      }
+    },
+    {
+      "name": "Posts - Publish (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"PUBLISHED\"\n}" },
+        "url": "{{base_url}}/api/v1/posts/{{post_id}}"
+      }
+    },
+    {
+      "name": "Posts - Public Feed",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/posts?limit=20&offset=0&tag=fastapi"
+      }
+    },
+    {
+      "name": "Posts - Read by Slug",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/posts/{{post_slug}}"
+      }
+    },
+    {
+      "name": "Comments - Create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.id) pm.collectionVariables.set('comment_id', String(data.id));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"body\": \"Great architecture breakdown.\"\n}" },
+        "url": "{{base_url}}/api/v1/posts/{{post_id}}/comments"
+      }
+    },
+    {
+      "name": "Comments - Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/api/v1/comments/{{comment_id}}"
+      }
+    },
+    {
+      "name": "Posts - Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/api/v1/posts/{{post_id}}"
+      }
+    }
+  ]
+}

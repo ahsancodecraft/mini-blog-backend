@@ -27,6 +27,7 @@
 - **Cloud Deployment (Render):** Live and verified (`GET /health` -> `200`, Swagger UI available at `/docs`)
   - Health URL: `https://mini-blog-api-k1qf.onrender.com/health`
   - Docs URL: `https://mini-blog-api-k1qf.onrender.com/docs`
+- **Postman Collection:** `postman_collection.json` (v2.1 importable suite with auto-saved `token`, `post_id`, `post_slug`, `comment_id`, and `tag_id` variables targeting `https://mini-blog-api-k1qf.onrender.com`)
 - **Automated Test Suite:** `37 passed` (`pytest -v` across `unit/`, `integration/`, and `api/` covering domain policies, slugger collisions, service orchestration, and API status matrix)
 
 ---
@@ -178,6 +179,16 @@ erDiagram
 | `DELETE` | `/api/v1/comments/{comment_id}` | Bearer | Delete comment (comment/post author) | `204`, `401`, `403`, `404` |
 | `GET` | `/api/v1/tags` | No | List tags | `200` |
 | `POST` | `/api/v1/tags` | Bearer | Create tag | `201`, `401`, `409`, `422` |
+
+---
+
+## Postman API Testing
+
+1. Import `postman_collection.json` into Postman (`base_url` is set to `https://mini-blog-api-k1qf.onrender.com`).
+2. Run **Health Check** (`200`) -> **Auth - Register** (`201`/`409`) -> **Auth - Login (Save Token)** (`200`, stores `token`).
+3. Run **Tags - Create** (`201`) -> **Posts - Create Draft** (`201`, stores `post_id` & `post_slug`) -> **Posts - My Drafts** (`200`).
+4. Verify draft isolation by requesting `GET /api/v1/posts/{{post_slug}}` as an unauthenticated or non-author client (`404`).
+5. Run **Posts - Publish** (`200`) -> **Posts - Public Feed** (`200`) -> **Comments - Create** (`201`) -> **Comments - Delete** (`204`) -> **Posts - Delete** (`204`).
 
 ---
 
